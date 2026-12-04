@@ -1,0 +1,44 @@
+# secrets / local
+.env
+
+# data & outputs (keep data/target, which is the task input)
+outputs/
+data/*
+!data/README.md
+!data/target/
+.cache/
+*.pt
+*.pth
+*.safetensors
+*.ckpt
+
+# python
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# latex
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.brf
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+
+# misc
+.DS_Store
+*.swp
+
+# local working notes and agent setup (not part of the release)
+CLAUDE.md
+AGENTS.md
+docs/
+docker-compose.override.yml
+docker/Dockerfile.local
+.claude/settings.local.json
+VL_11_reasoning_revised.pdf

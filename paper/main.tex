@@ -1,0 +1,55 @@
+% CVPR 2027 Paper Template; see https://github.com/cvpr-org/author-kit
+
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+%%%%%%%%% PAPER TYPE  - PLEASE UPDATE FOR FINAL VERSION
+% \usepackage{cvpr}              % To produce the CAMERA-READY version
+% \usepackage[review]{cvpr}      % To produce the REVIEW version
+\usepackage[pagenumbers]{cvpr} % course report: page numbers, named authors
+
+% Import additional packages in the preamble file, before hyperref
+\input{preamble}
+% Every number the text reports, generated from the runs in runs.yaml (scripts/figures/make_tables.py)
+\input{numbers}
+
+% It is strongly recommended to use hyperref, especially for the review version.
+% hyperref with option pagebackref eases the reviewers' job.
+% Please disable hyperref *only* if you encounter grave issues, 
+% e.g. with the file validation for the camera-ready version.
+%
+% If you comment hyperref and then uncomment it, you should delete *.aux before re-running LaTeX.
+% (Or just hit 'q' on the first LaTeX run, let it finish, and you should be clear).
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+
+\def\confName{CVPR}
+\def\confYear{2027}
+
+%%%%%%%%% TITLE - PLEASE UPDATE
+\title{Where Before How Many: Label-Free Localisation and Scale\\from Named Feature Clusters for Counting Hundreds of Small Objects}
+
+%%%%%%%%% AUTHORS - PLEASE UPDATE
+\author{Hyojeong Yun\\
+POSTECH\\
+{\small \url{https://github.com/hyojeongyunn/count-my-baseball}}
+}
+
+\begin{document}
+\maketitle
+\input{fig/teaser}
+\input{sec/0_abstract}
+\input{sec/1_intro}
+\input{sec/2_related}
+\input{sec/3_method}
+\input{sec/4_experiments}
+\input{sec/5_conclusion}
+{
+    \small
+    \bibliographystyle{ieeenat_fullname}
+    \bibliography{main}
+}
+
+% Appendix: prompts, scene generator, probe details and extra tables, after the references
+\input{sec/X_suppl}
+
+\end{document}

@@ -1,0 +1,170 @@
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Setup}
+The MLLMs are Claude Opus~5.5 and Haiku~5.5 \cite{anthropic_2026_models}, with adaptive thinking at
+high effort and a JSON schema for every answer; Opus names the seed candidates. Every answer and its
+cost are logged, and every table, figure and number here is regenerated from these logs.
+
+\subsection{Asked directly, MLLMs estimate}
+\label{sec:direct}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{tab/direct_scenes}
+\caption{\textbf{Direct questions vs.\ the true count} on the scenes: medians of five trials, and mean
+absolute error and mean range over trials in \% of the true count. Superscripts: valid answers, when
+some were invalid. LPC rows: one pass with exemplars, and our selected rule.}
+\label{tab:direct}
+\end{table}
+
+Direct answers miss by tens of percent and are round numbers (\cref{tab:direct}). We ask three prompt
+styles, five trials each: a plain question, a count region by region that is then summed, and a list
+of one point per baseball.
+
+\textbf{On the scenes}, plain answers miss by \errOpusPlain\,\% (Opus) and \errHaikuPlain\,\% (Haiku)
+on average, in both directions; on scene~0 (\sceneTrueA{} baseballs) Opus answers
+\sceneZeroOpusPlain{} and Haiku \sceneZeroHaikuPlain. Trials of one question spread over
+\spreadMin--\spreadMax\,\% of the true count. \plainTen{} of the \plainN{} plain answers, scenes and
+target together, are multiples of ten and \plainFifty{} of fifty. Region by region helps Opus
+(\errOpusStructuredReasoning\,\%) and hurts Haiku (\errHaikuStructuredReasoning\,\%). Point lists stop
+at \pointsSceneOpusMax{} balls or fewer. Our rule misses by \oursSceneErr\,\%, and each of its marks
+can be checked.
+
+\textbf{On the target} (\cref{tab:target} in the appendix), plain answers range over
+\directTargetOpus{} (Opus) and \directTargetHaiku{} (Haiku). Masking the image or splitting it into
+sub-images narrows the spread for some model--method pairs, but the answers stay round, point to no
+ball, and the two models still disagree. LPC's two grids agree within \gridAgree\,\% for each model;
+its two models differ by \modelGap\,\% (\lpcTargetOpus{} vs.\ \lpcTargetHaiku), explained in
+\cref{sec:overmark}.
+
+\subsection{Locate against ground truth}
+\label{sec:exp-locate}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\input{tab/locate}
+\caption{\textbf{Locate on the three scenes}, against exact ground truth, and its outputs on the
+target. Each scene gets its own seeds, map, area and scale $d$. ``diam.'': median true diameter.
+``Others'': the eight look-alike kinds pooled. A seed is on a ball if within 0.6 diameters of a
+visible baseball.}
+\label{tab:locate}
+\end{table}
+
+Locate finds nearly every baseball in under half the image and measures the scale within
+\locScaleMin--\locScaleMax{} times the true diameter (\cref{tab:locate}).
+\textbf{Area}: the mask holds \locRecallMaskMin--\locRecallMaskMax\,\% of the visible baseballs in
+\locMaskAreaMin--\locMaskAreaMax\,\% of the image; the core holds
+\locRecallCoreMin--\locRecallCoreMax\,\% and the dilation recovers the rest.
+\textbf{Seeds}: \locSeedsOk{} of \locSeedsN{} seeds lie on a visible baseball; the others sit at a
+ball's edge or on a look-alike such as an egg. Even on scene~0, where half the seeds are wrong, the
+mask holds every baseball, because the prototype averages over the seeds.
+\textbf{Identity}: the core also holds \locOthersCoreMin--\locOthersCoreMax\,\% of the other balls,
+which share the baseballs' size and shading. The map finds where baseball-like texture is; which
+balls are baseballs is left to the MLLM.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\input{tab/seeds}
+\caption{\textbf{Where the seeds come from}: Locate rerun on the scenes with the candidates named
+baseball (ours), all named a ball, all candidates, or one unnamed k-means cluster at a time. Medians
+over runs; ``no scale'': no autocorrelation dip.}
+\label{tab:seeds}
+\end{table}
+
+\textbf{The naming is what makes Locate work} (\cref{tab:seeds}). Seeds from one unnamed cluster keep
+a median of \seedClusterCore\,\% of the baseballs in the core, spread the mask over
+\seedClusterArea\,\% of the image and misjudge the scale \seedClusterScale-fold; \seedClusterNoScale{}
+of \seedClusterRuns{} runs find no scale. All candidates together are no better (\seedAllCore\,\%,
+\seedAllScale-fold). All candidates named some ball work on two scenes but put the third's scale
+\seedBallsScaleMax{} times too large.
+
+\subsection{MLLMs count small cells}
+\label{sec:range}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig/reliable_range.pdf}
+\caption{\textbf{Per-cell counting error} against the true number of baseballs in a cell, for each
+model's selected condition (centre ownership, no exemplars). Three cells per level. The tolerance line
+defines the reliable range $K$.}
+\label{fig:range}
+\end{figure}
+
+The reliable range is small on realistic content (\cref{fig:range}). On clean cells both models stay
+within tolerance up to \KOpusClean{} balls. On target-like cells the error grows with $n$: at 40 balls it is
+\maeFortyHaikuHard{} for Haiku (\maeFortyHaikuClean{} clean) and \maeFortyOpusHard{} for Opus
+(\maeFortyOpusClean), and at 80 balls both undercount (mean signed error \biasEightyHaikuHard{} and
+\biasEightyOpusHard). Locate's scale turns ``at most $K$ balls'' into a cell size in pixels.
+
+\subsection{From proposals to the answer}
+\label{sec:overmark}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\input{tab/rules}
+\caption{\textbf{Rules scored on the scenes} (precision, recall and F1 pooled over \nSceneTrue{}
+baseballs) and the same rule's count on the target. \emph{Opus}/\emph{Opus-ex}: one grid without/with
+exemplars; \emph{4 Opus}: both grids; \emph{all 8}: plus the four Haiku passes. Votes: passes that
+must mark a candidate. Selected rule in bold.}
+\label{tab:rules}
+\end{table}
+
+\textbf{The passes find almost every baseball but over-mark.} On the target, counts rise as cells
+shrink: Haiku from \haikuKFortyEight{} (48-ball cells) to \haikuKThree{} (3-ball cells), Opus from
+\opusKTwentyFour{} (24) to \opusKSix{} (6). On the scenes, one Opus pass overcounts by
+\lpcSceneOpusErr\,\% (\cref{tab:direct}). The union of the two Opus passes finds \protoR{} of the
+baseballs at a precision of \protoP{} (\cref{tab:rules}); its false marks fall on plain white balls,
+eggs, golf balls and pastel balls (\cref{fig:scene}).
+
+\textbf{The verifier raises precision; votes barely do.} On that union, the Opus verifier raises F1 from
+\protoF{} to \tightF{} (tight view) and \ctxSameF{} (context view). Requiring all four Opus passes to
+agree raises precision only to \allAgreeP{} (F1 \nofilterF). The selected rule, the Opus-ex pass
+verified by Opus in context, reaches F1 \selF. Every verifier keeps \verRecallMin--\verRecallMax\,\%
+of the true baseballs, and at least \verSmallMin\,\% of those under 12\,px. The context view lets fewer
+plain white balls through (\ctxWhite{} vs.\ \tightWhite{} for Opus; \cref{tab:verifiers}).
+
+\subsection{The answer}
+\label{sec:answer}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{fig/target_compare.jpg}
+\caption{\textbf{The answer and two alternative rules} on two target regions, from the same
+candidates and labels. Without a verifier (middle), the bin of pastel balls collects dozens of marks.
+The tight-crop verifier (right) rejects them but also drops small, distant baseballs on the top-left
+shelves. The selected rule (left) keeps those and rejects the bin.}
+\label{fig:compare}
+\end{figure*}
+
+\textbf{The selected rule marks \answerCount{} baseballs} on the target (\cref{fig:teaser}).
+
+\textbf{Earlier rules.} Our first protocol, before the scenes existed, chose the two Opus passes
+without a verifier on per-cell synthetic data. On the answer's candidates these mark \vTwoProto{}
+baseballs, and \vTwoTight{} with the tight verifier; that protocol's own run gave \vOneCount{} and
+\vOneVerCount.
+
+\textbf{Inspection} (description only; no mark is edited). On the top-left shelves the answer keeps
+\regionTopLeftAns{} marks against \regionTopLeftTight{} for the tight verifier, mostly small balls in
+buckets (\cref{fig:compare}). At the pastel-ball bin it has \regionBinAns{} against \regionBinProto{}
+without a verifier.
+
+\textbf{Sensitivity.} The scenes barely separate the best rules: \nearN{} rules within 0.01 F1 give
+\nearMin--\nearMax{} on the target, and the selected rule is the most inclusive. Rules that need votes
+lose more on the target, where passes agree less: the other grid's pass also marked
+\agreeTarget\,\% of the answer's candidates, against \agreeScenesMin--\agreeScenesMax\,\% on the
+scenes. Haiku's first-grid passes mark \haikuTargetMin--\haikuTargetMax{} target balls against
+\opusTargetMin--\opusTargetMax{} for Opus, so the best all-eight rule (six votes, F1 \ensF) gives
+\ensTarget. We report the selected rule because the criterion was fixed in advance.
+
+\textbf{Cost.} All runs cost US\$\totalUSD{} (\cref{tab:cost}), mostly for measurement. Reproducing
+the answer takes about \answerCalls{} calls and US\$\answerUSD, mostly the \answerPassCalls{} cell
+queries of one pass (median \answerPassSeconds\,s each).

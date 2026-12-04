@@ -1,0 +1,34 @@
+services:
+  dev:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        UID: ${HOST_UID:-1000}
+        GID: ${HOST_GID:-1000}
+        INSTALL_TEX: ${INSTALL_TEX:-1}
+    image: count-my-baseball:dev
+    container_name: cmb-dev
+    env_file:
+      - .env
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=${NVIDIA_VISIBLE_DEVICES:-all}
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+      - cmb-cache:/workspace/.cache          # HF / torch weights persist across rebuilds
+    shm_size: "16gb"
+    ipc: host
+    stdin_open: true
+    tty: true
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    command: /bin/bash
+
+volumes:
+  cmb-cache:

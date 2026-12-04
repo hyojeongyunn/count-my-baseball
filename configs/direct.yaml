@@ -1,0 +1,12 @@
+# Direct questions on the target: python -m cmb direct --config configs/direct.yaml
+image: data/target/baseball_image.jpeg
+seed: 0
+n_runs: 5               # trials per model and prompt style
+prompts: [plain, structured_reasoning, point_listing]
+effort: high
+max_tokens: 16384
+budget_usd: 15
+output_root: outputs
+models:
+  - id: claude-opus-5-5
+  - id: claude-haiku-5-5

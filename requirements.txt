@@ -1,0 +1,14 @@
+# torch 2.7.1+cu126 comes from the base image (pytorch/pytorch:2.7.1-cuda12.6-cudnn9-runtime);
+# do not add it here: cu126 wheels keep Pascal (sm_61) GPUs supported.
+anthropic>=0.60          # Claude Opus 5.5 / Haiku 5.5
+timm>=1.0                # DINOv3 ViT-H+/16
+transformers>=4.57,<5    # GroundingDINO baseline; Qwen3-VL-Embedding probe
+accelerate>=1.0
+qwen-vl-utils            # Qwen3-VL-Embedding probe helper
+numpy<2.3
+scipy
+scikit-learn
+pillow>=10
+matplotlib
+pyyaml
+pytest

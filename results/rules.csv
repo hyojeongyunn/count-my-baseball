@@ -1,0 +1,121 @@
+rule,passes,min_votes,verifier,scene_precision,scene_recall,scene_f1,scene_count,scene_true,target_count
+opus_ex | opus_context,opus_ex,1,opus_context,0.877,0.974,0.923,1050,922,472
+all8 6/8 | opus_context,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,6,opus_context,0.912,0.933,0.922,956,922,326
+opus2 2/2 | opus_context,opus opus_ex,2,opus_context,0.889,0.957,0.922,1013,922,433
+all8 5/8 | opus_context,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,5,opus_context,0.886,0.956,0.920,1012,922,383
+opus4 3/4 | opus_context,opus opus_b opus_ex opus_ex_b,3,opus_context,0.875,0.967,0.919,1040,922,438
+opus4 4/4 | opus_context,opus opus_b opus_ex opus_ex_b,4,opus_context,0.910,0.927,0.918,953,922,382
+all8 6/8 | opus_tight,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,6,opus_tight,0.899,0.936,0.917,973,922,312
+opus_ex | opus_tight,opus_ex,1,opus_tight,0.860,0.974,0.914,1069,922,421
+opus4 4/4 | opus_tight,opus opus_b opus_ex opus_ex_b,4,opus_tight,0.900,0.927,0.913,963,922,343
+opus2 2/2 | opus_tight,opus opus_ex,2,opus_tight,0.874,0.954,0.912,1026,922,388
+all8 5/8 | opus_tight,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,5,opus_tight,0.871,0.958,0.912,1032,922,348
+all8 4/8 | opus_context,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,4,opus_context,0.853,0.978,0.911,1084,922,446
+opus4 3/4 | opus_tight,opus opus_b opus_ex opus_ex_b,3,opus_tight,0.855,0.969,0.908,1064,922,385
+opus4 2/4 | opus_context,opus opus_b opus_ex opus_ex_b,2,opus_context,0.839,0.986,0.907,1115,922,511
+all8 3/8 | opus_context,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,3,opus_context,0.835,0.983,0.903,1115,922,486
+haiku_ex | opus_context,haiku_ex,1,opus_context,0.903,0.901,0.902,930,922,358
+opus2 1/2 | opus_context,opus opus_ex,1,opus_context,0.835,0.980,0.902,1111,922,493
+all8 4/8 | opus_tight,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,4,opus_tight,0.837,0.978,0.902,1107,922,394
+opus2 2/2 | haiku_tight,opus opus_ex,2,haiku_tight,0.870,0.936,0.902,1011,922,394
+haiku4 2/4 | opus_context,haiku haiku_b haiku_ex haiku_ex_b,2,opus_context,0.855,0.953,0.902,1048,922,363
+opus4 4/4 | haiku_tight,opus opus_b opus_ex opus_ex_b,4,haiku_tight,0.892,0.910,0.901,954,922,346
+opus | opus_context,opus,1,opus_context,0.846,0.963,0.901,1074,922,454
+haiku4 2/4 | opus_tight,haiku haiku_b haiku_ex haiku_ex_b,2,opus_tight,0.850,0.956,0.900,1060,922,338
+opus_ex | haiku_tight,opus_ex,1,haiku_tight,0.849,0.954,0.899,1061,922,409
+all8 7/8 | opus_context,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,7,opus_context,0.933,0.867,0.899,862,922,274
+all8 7/8 | opus_tight,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,7,opus_tight,0.928,0.871,0.899,871,922,259
+all8 6/8 | haiku_tight,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,6,haiku_tight,0.881,0.916,0.898,972,922,310
+haiku_ex | opus_tight,haiku_ex,1,opus_tight,0.890,0.903,0.897,947,922,333
+haiku4 3/4 | opus_context,haiku haiku_b haiku_ex haiku_ex_b,3,opus_context,0.909,0.883,0.896,906,922,292
+all8 3/8 | opus_tight,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,3,opus_tight,0.819,0.983,0.893,1139,922,424
+opus4 2/4 | opus_tight,opus opus_b opus_ex opus_ex_b,2,opus_tight,0.817,0.985,0.893,1144,922,445
+haiku4 3/4 | opus_tight,haiku haiku_b haiku_ex haiku_ex_b,3,opus_tight,0.900,0.886,0.893,919,922,278
+opus4 1/4 | opus_context,opus opus_b opus_ex opus_ex_b,1,opus_context,0.815,0.987,0.893,1152,922,544
+haiku2 2/2 | opus_context,haiku haiku_ex,2,opus_context,0.914,0.872,0.892,889,922,281
+opus2 1/2 | opus_tight,opus opus_ex,1,opus_tight,0.817,0.980,0.892,1134,922,439
+opus | opus_tight,opus,1,opus_tight,0.830,0.962,0.891,1091,922,406
+all8 5/8 | haiku_tight,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,5,haiku_tight,0.848,0.937,0.890,1037,922,348
+haiku2 2/2 | opus_tight,haiku haiku_ex,2,opus_tight,0.907,0.874,0.890,899,922,268
+all8 2/8 | opus_context,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,2,opus_context,0.810,0.987,0.890,1155,922,528
+opus4 3/4 | haiku_tight,opus opus_b opus_ex opus_ex_b,3,haiku_tight,0.836,0.951,0.890,1069,922,388
+opus4 4/4 | haiku_context,opus opus_b opus_ex opus_ex_b,4,haiku_context,0.861,0.916,0.888,994,922,346
+haiku4 1/4 | opus_context,haiku haiku_b haiku_ex haiku_ex_b,1,opus_context,0.814,0.971,0.886,1125,922,448
+haiku2 1/2 | opus_context,haiku haiku_ex,1,opus_context,0.842,0.933,0.885,1036,922,379
+haiku2 1/2 | opus_tight,haiku haiku_ex,1,opus_tight,0.840,0.935,0.885,1043,922,350
+opus2 2/2 | haiku_context,opus opus_ex,2,haiku_context,0.830,0.944,0.883,1068,922,402
+haiku_ex | haiku_tight,haiku_ex,1,haiku_tight,0.878,0.886,0.882,942,922,332
+haiku4 1/4 | opus_tight,haiku haiku_b haiku_ex haiku_ex_b,1,opus_tight,0.807,0.971,0.881,1139,922,395
+all8 2/8 | opus_tight,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,2,opus_tight,0.797,0.986,0.881,1175,922,460
+all8 7/8 | haiku_tight,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,7,haiku_tight,0.912,0.852,0.881,868,922,258
+all8 6/8 | haiku_context,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,6,haiku_context,0.840,0.925,0.881,1028,922,320
+opus_ex | haiku_context,opus_ex,1,haiku_context,0.811,0.962,0.880,1120,922,438
+haiku | opus_tight,haiku,1,opus_tight,0.854,0.907,0.880,995,922,285
+opus4 1/4 | opus_tight,opus opus_b opus_ex opus_ex_b,1,opus_tight,0.794,0.986,0.880,1182,922,478
+all8 4/8 | haiku_tight,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,4,haiku_tight,0.812,0.958,0.879,1117,922,401
+haiku | opus_context,haiku,1,opus_context,0.850,0.905,0.877,995,922,302
+opus | haiku_tight,opus,1,haiku_tight,0.817,0.943,0.875,1086,922,415
+opus4 3/4 | haiku_context,opus opus_b opus_ex opus_ex_b,3,haiku_context,0.803,0.959,0.874,1121,922,400
+all8 1/8 | opus_context,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,1,opus_context,0.783,0.988,0.874,1198,922,553
+haiku2 2/2 | haiku_tight,haiku haiku_ex,2,haiku_tight,0.889,0.858,0.873,900,922,265
+opus2 1/2 | haiku_tight,opus opus_ex,1,haiku_tight,0.799,0.960,0.872,1136,922,430
+opus4 2/4 | haiku_tight,opus opus_b opus_ex opus_ex_b,2,haiku_tight,0.794,0.964,0.871,1152,922,438
+haiku4 3/4 | haiku_tight,haiku haiku_b haiku_ex haiku_ex_b,3,haiku_tight,0.875,0.866,0.870,924,922,280
+all8 7/8 | haiku_context,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,7,haiku_context,0.876,0.862,0.869,914,922,263
+haiku4 2/4 | haiku_tight,haiku haiku_b haiku_ex haiku_ex_b,2,haiku_tight,0.808,0.935,0.867,1092,922,339
+all8 5/8 | haiku_context,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,5,haiku_context,0.798,0.944,0.865,1108,922,361
+all8 3/8 | haiku_tight,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,3,haiku_tight,0.784,0.961,0.864,1164,922,426
+all8 1/8 | opus_tight,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,1,opus_tight,0.766,0.986,0.862,1223,922,482
+haiku4 4/4 | opus_tight,haiku haiku_b haiku_ex haiku_ex_b,4,opus_tight,0.943,0.793,0.862,781,922,204
+opus4 4/4,opus opus_b opus_ex opus_ex_b,4,,0.800,0.933,0.861,1089,922,424
+haiku4 4/4 | opus_context,haiku haiku_b haiku_ex haiku_ex_b,4,opus_context,0.946,0.791,0.861,777,922,218
+haiku2 1/2 | haiku_tight,haiku haiku_ex,1,haiku_tight,0.811,0.914,0.859,1059,922,360
+haiku_ex | haiku_context,haiku_ex,1,haiku_context,0.827,0.893,0.859,1006,922,349
+opus4 1/4 | haiku_tight,opus opus_b opus_ex opus_ex_b,1,haiku_tight,0.768,0.964,0.855,1195,922,471
+all8 6/8,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,6,,0.779,0.940,0.852,1126,922,381
+haiku2 2/2 | haiku_context,haiku haiku_ex,2,haiku_context,0.838,0.867,0.852,964,922,275
+haiku | haiku_tight,haiku,1,haiku_tight,0.818,0.887,0.851,1017,922,293
+haiku4 3/4 | haiku_context,haiku haiku_b haiku_ex haiku_ex_b,3,haiku_context,0.827,0.876,0.851,988,922,290
+all8 2/8 | haiku_tight,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,2,haiku_tight,0.759,0.965,0.850,1208,922,457
+all8 4/8 | haiku_context,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,4,haiku_context,0.759,0.965,0.850,1202,922,414
+all8 7/8,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,7,,0.825,0.873,0.848,982,922,303
+opus | haiku_context,opus,1,haiku_context,0.764,0.950,0.847,1171,922,425
+haiku4 1/4 | haiku_tight,haiku haiku_b haiku_ex haiku_ex_b,1,haiku_tight,0.763,0.949,0.846,1178,922,406
+opus4 2/4 | haiku_context,opus opus_b opus_ex opus_ex_b,2,haiku_context,0.747,0.972,0.845,1234,922,471
+all8 8/8 | opus_tight,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,8,opus_tight,0.956,0.756,0.844,732,922,187
+opus2 1/2 | haiku_context,opus opus_ex,1,haiku_context,0.748,0.967,0.843,1223,922,461
+all8 8/8 | opus_context,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,8,opus_context,0.953,0.756,0.843,734,922,200
+opus2 2/2,opus opus_ex,2,,0.750,0.963,0.843,1207,922,552
+haiku4 4/4 | haiku_tight,haiku haiku_b haiku_ex haiku_ex_b,4,haiku_tight,0.920,0.774,0.841,782,922,211
+haiku4 2/4 | haiku_context,haiku haiku_b haiku_ex haiku_ex_b,2,haiku_context,0.750,0.945,0.836,1185,922,359
+all8 3/8 | haiku_context,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,3,haiku_context,0.733,0.970,0.835,1253,922,450
+all8 1/8 | haiku_tight,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,1,haiku_tight,0.733,0.965,0.833,1253,922,489
+haiku4 4/4 | haiku_context,haiku haiku_b haiku_ex haiku_ex_b,4,haiku_context,0.881,0.786,0.831,829,922,215
+all8 8/8 | haiku_tight,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,8,haiku_tight,0.942,0.740,0.829,727,922,190
+haiku2 1/2 | haiku_context,haiku haiku_ex,1,haiku_context,0.751,0.924,0.828,1152,922,373
+haiku_ex,haiku_ex,1,,0.762,0.908,0.828,1111,922,496
+all8 5/8,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,5,,0.726,0.962,0.828,1240,922,465
+opus_ex,opus_ex,1,,0.712,0.983,0.826,1303,922,643
+haiku2 2/2,haiku haiku_ex,2,,0.777,0.879,0.824,1053,922,359
+all8 8/8 | haiku_context,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,8,haiku_context,0.912,0.752,0.824,763,922,193
+opus4 3/4,opus opus_b opus_ex opus_ex_b,3,,0.713,0.976,0.824,1286,922,537
+haiku | haiku_context,haiku,1,haiku_context,0.758,0.899,0.822,1110,922,299
+opus4 1/4 | haiku_context,opus opus_b opus_ex opus_ex_b,1,haiku_context,0.712,0.972,0.822,1298,922,519
+all8 2/8 | haiku_context,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,2,haiku_context,0.709,0.974,0.820,1303,922,496
+haiku4 3/4,haiku haiku_b haiku_ex haiku_ex_b,3,,0.762,0.888,0.820,1087,922,363
+haiku4 4/4,haiku haiku_b haiku_ex haiku_ex_b,4,,0.838,0.795,0.816,881,922,259
+all8 8/8,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,8,,0.878,0.758,0.814,799,922,210
+haiku4 1/4 | haiku_context,haiku haiku_b haiku_ex haiku_ex_b,1,haiku_context,0.706,0.958,0.813,1281,922,438
+all8 1/8 | haiku_context,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,1,haiku_context,0.681,0.974,0.801,1359,922,541
+all8 4/8,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,4,,0.667,0.985,0.795,1393,922,560
+haiku4 2/4,haiku haiku_b haiku_ex haiku_ex_b,2,,0.661,0.961,0.783,1365,922,485
+opus4 2/4,opus opus_b opus_ex opus_ex_b,2,,0.628,0.993,0.770,1497,922,697
+haiku2 1/2,haiku haiku_ex,1,,0.645,0.941,0.765,1366,922,553
+opus,opus,1,,0.630,0.971,0.764,1451,922,656
+haiku,haiku,1,,0.653,0.913,0.762,1308,922,416
+all8 3/8,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,3,,0.617,0.990,0.761,1517,922,654
+opus2 1/2,opus opus_ex,1,,0.604,0.989,0.750,1547,922,747
+all8 2/8,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,2,,0.581,0.996,0.734,1622,922,790
+haiku4 1/4,haiku haiku_b haiku_ex haiku_ex_b,1,,0.582,0.978,0.730,1584,922,698
+opus4 1/4,opus opus_b opus_ex opus_ex_b,1,,0.564,0.995,0.719,1675,922,862
+all8 1/8,opus opus_b opus_ex opus_ex_b haiku haiku_b haiku_ex haiku_ex_b,1,,0.529,0.997,0.691,1785,922,962

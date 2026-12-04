@@ -1,0 +1,15 @@
+# The runs the paper reports. outputs/ is not committed; each run records its config, the git hash
+# and every model answer with its cost. scripts/figures/make_all.sh regenerates every figure,
+# table and in-text number from these runs without calling any model.
+direct_target: outputs/20261202_015254_670893_e0              # cmb direct, configs/direct.yaml
+direct_scenes: outputs/20261204_004529_769117_e0_scenes       # cmb direct-scenes, configs/direct_scenes.yaml
+range: outputs/20261203_053612_044713_cellk                   # cmb range, configs/range.yaml
+range_clean: outputs/20261203_053614_120808_cellk             # cmb range, configs/range_clean.yaml
+locate: outputs/20261203_050358_465137_locate                 # cmb locate, configs/lpc.yaml
+probe: outputs/probe_terrain                                  # scripts/embed_probe.py outputs/probe_terrain/emb
+count_opus: outputs/20261203_061734_800584_lpc                # cmb count --model claude-opus-5-5, configs/lpc.yaml
+count_haiku: outputs/20261203_061737_985841_lpc               # cmb count --model claude-haiku-5-5, configs/lpc.yaml
+scenes: outputs/20261203_125351_650606_scenes                 # cmb scenes, configs/scenes.yaml
+selection: outputs/20261203_135507_898587_ensemble_scenes     # cmb select, configs/rules.yaml
+answer: outputs/20261203_141114_922755_ensemble               # cmb answer, configs/rules.yaml: 472
+first_protocol: outputs/20261203_082609_760713_ensemble       # the first protocol's target run (744 / 417)

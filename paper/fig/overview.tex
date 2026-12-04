@@ -1,0 +1,114 @@
+% Method overview. Tiles, labels and numbers come from scripts/figures/overview.py
+% (fig/overview/*.jpg, profile.dat, data.tex) and numbers.tex; only the layout is written here.
+\begin{figure*}[t]
+\centering
+\input{fig/overview/data}%
+\begin{tikzpicture}[x=1cm, y=1cm, font=\scriptsize,
+    tile/.style={inner sep=0, outer sep=0, anchor=south west},
+    arr/.style={-{Stealth[length=1.6mm, width=1.4mm]}, line width=0.7pt, draw=black!55},
+    stp/.style={anchor=base west, inner sep=0, font=\scriptsize\bfseries},
+    num/.style={circle, fill=black!72, text=white, font=\tiny\sffamily\bfseries, inner sep=0pt,
+      minimum size=2.7mm, anchor=west},
+    badge/.style={anchor=base east, inner sep=1.1pt, rounded corners=1pt, font=\tiny\sffamily\bfseries,
+      text=white, text depth=0.25ex, text height=1.35ex},
+    dino/.style={badge, fill=ovDino},
+    mllm/.style={badge, fill=ovMllm},
+    note/.style={anchor=north, align=flush center, inner sep=0, font=\scriptsize, text width=#1},
+    note/.default=1.95cm,
+    tag/.style={anchor=north west, inner sep=1pt, fill=white, fill opacity=0.85, text opacity=1,
+      font=\tiny},
+    lane/.style={rounded corners=3pt},
+    head/.style={anchor=base west, inner sep=0, font=\footnotesize}]
+\def\P{1.95}  % side of a region tile
+\def\T{2.09}  % baseline of the step titles
+\def\B{-0.72} % bottom of the lanes
+% a step title: a circled number, then the name; #1 = left edge, #2 = number, #3 = name
+\def\ovstep#1#2#3{\node[num] (n#2) at (#1,\T+0.065) {#2};
+  \node[stp] at ([xshift=1.8pt]n#2.east |- 0,\T) {#3};}
+% ---- lanes
+\fill[lane, fill=ovDino!7] (0,\B) rectangle (7.26,2.70);
+\fill[lane, fill=ovMllm!8] (8.18,\B) rectangle (17.44,2.70);
+\node[head] at (0.12,2.43) {\textbf{Locate}: where, and at what scale\enspace{\color{black!60}(no annotations)}};
+\node[head] at (8.30,2.43) {\textbf{Partition--Count}: questions an MLLM answers reliably};
+% ---- (1) seeds: four crops as the MLLM saw them, with the names it gave
+\foreach \i in {0,...,3} {
+  \pgfmathsetmacro{\cx}{0.44 + mod(\i,2)*0.86}
+  \pgfmathsetmacro{\cy}{1.21 - floor(\i/2)*1.01}
+  \node[tile] at (\cx,\cy) {\includegraphics[width=0.74cm]{fig/overview/name_\i.jpg}};
+}
+\foreach \lab [count=\i from 0] in {\ovNameA, \ovNameB, \ovNameC, \ovNameD} {
+  \pgfmathsetmacro{\cx}{0.44 + mod(\i,2)*0.86}
+  \pgfmathsetmacro{\cy}{1.21 - floor(\i/2)*1.01}
+  \node[anchor=north, inner sep=0, font=\tiny, text height=1.1ex, text depth=0.2ex] at (\cx+0.37,\cy-0.025) {\lab};
+}
+\ovstep{0.12}{1}{Seeds}
+\node[dino] at (1.85,\T) {DINOv3};
+\node[mllm] at (2.52,\T) {MLLM};
+\node[note=2.26cm] at (1.25,-0.08) {\ovNSeeds{} of \ovNCands{} k-means crops named baseball};
+% ---- (2) prototype map
+\node[tile] at (2.72,0) {\includegraphics[width=\P cm]{fig/overview/map.jpg}};
+\ovstep{2.72}{2}{Map}
+\node[dino] at (2.72+\P,\T) {DINOv3};
+\node[note] at (2.72+\P/2,-0.08) {cosine to seeds; Otsu cut $\to$ area};
+% ---- (3) scale from periodicity
+\begin{axis}[at={(5.26cm,0.42cm)}, anchor=south west, scale only axis, width=1.86cm, height=1.36cm,
+    xmin=0, xmax=\ovRmax, ymin=0, ymax=0.32, axis lines=left, axis line style={line width=0.4pt, -},
+    xtick={0,20,40,60}, ytick=\empty, tick style={line width=0.3pt}, major tick length=1.5pt,
+    tick label style={font=\tiny, inner sep=0.8pt}, xlabel={distance (px)}, ylabel={autocorrelation},
+    label style={font=\tiny, inner sep=0.5pt}, clip=true]
+  \fill[ovDino!14] (axis cs:\ovRzero,0) rectangle (axis cs:\ovWinEnd,0.32);
+  \addplot[ovDino, line width=0.9pt] table[x=r, y=v] {fig/overview/profile.dat};
+  \addplot[only marks, mark=*, mark size=1.2pt, black!55] coordinates {(\ovRzero,\ovRzeroVal)};
+  \addplot[only marks, mark=*, mark size=1.5pt, ovOtsu] coordinates {(\ovD,\ovDval)};
+  \node[anchor=south west, font=\tiny, inner sep=1pt, text=ovOtsu] at (axis cs:\ovD,\ovDval) {$d$};
+  \node[anchor=north east, font=\tiny, inner sep=0.8pt, text=black!65] at (axis cs:\ovRzero,\ovRzeroVal) {$r_0$};
+\end{axis}
+\ovstep{5.0}{3}{Scale}
+\node[note=2.2cm] at (6.1,-0.08) {first peak after the dip: $d=\ovD$\,px};
+% ---- arrows inside Locate, and the hand-over
+\draw[arr] (2.40,0.98) -- (2.68,0.98);
+\draw[arr] (4.71,0.98) -- (4.99,0.98);
+\draw[arr, line width=1.1pt, draw=black!70] (7.16,0.98) -- (8.26,0.98);
+\node[anchor=south, font=\tiny, inner sep=1.5pt] at (7.72,1.02) {area, $d$};
+\node[anchor=north, font=\tiny, inner sep=1.5pt] at (7.72,0.94) {exemplars};
+% ---- (4) partition
+\def\xa{8.30}
+\node[tile] at (\xa,0) {\includegraphics[width=\P cm]{fig/overview/cells.jpg}};
+\ovstep{\xa}{4}{Partition}
+\node[note] at (\xa+\P/2,-0.08) {cells of ${\le}K$ balls, sized by $d$};
+% ---- (5) count one cell
+\def\xb{10.59}
+\node[tile] at (\xb,0) {\includegraphics[width=\P cm]{fig/overview/count.jpg}};
+\ovstep{\xb}{5}{Count}
+\node[mllm] at (\xb+\P,\T) {MLLM};
+\node[note] at (\xb+\P/2,-0.08) {a point per ball centred in the box};
+\draw[densely dashed, line width=0.4pt, draw=magenta!80!black]
+  (\xa+\ovCellR*\P, \P-\ovCellT*\P) -- (\xb, \P)
+  (\xa+\ovCellR*\P, \P-\ovCellB*\P) -- (\xb, 0);
+% ---- (6) verify
+\def\xc{12.88}
+\node[tile] at (\xc,0.995) {\includegraphics[width=\P cm]{fig/overview/verify_0.jpg}};
+\node[tile] at (\xc,0) {\includegraphics[width=\P cm]{fig/overview/verify_1.jpg}};
+\node[tag] at (\xc,\P) {\color{black!80}\ovVerifyA\ \textcolor{ForestGreen}{\ding{51}}};
+\node[tag] at (\xc,0.955) {\color{black!80}\ovVerifyB\ \textcolor{BrickRed}{\ding{55}}};
+\ovstep{\xc}{6}{Verify}
+\node[mllm] at (\xc+\P,\T) {MLLM};
+\node[note] at (\xc+\P/2,-0.08) {each point named in a wide view};
+% ---- (7) answer
+\def\xd{15.17}
+\node[tile] at (\xd,0) {\includegraphics[width=\P cm]{fig/overview/answer.jpg}};
+\ovstep{\xd}{7}{Answer}
+\node[note] at (\xd+\P/2,-0.08) {\answerCount{} marks in the whole image};
+% ---- arrows inside Partition--Count
+\draw[arr] (\xa+\P+0.05,0.98) -- (\xb-0.05,0.98);
+\draw[arr] (\xb+\P+0.05,0.98) -- (\xc-0.05,0.98);
+\draw[arr] (\xc+\P+0.05,0.98) -- (\xd-0.05,0.98);
+\end{tikzpicture}
+\caption{\textbf{Method overview} on one \ovRegion-px region of the target. \emph{Locate} (blue) needs
+no annotation: the MLLM only names single objects in crops proposed from the image's own DINOv3
+features. \emph{Partition--Count} (orange) asks only questions sized by the measured spacing $d$:
+cells of at most $K$ balls, the range counted reliably on synthetic cells. The rule, which of the eight
+passes and which check, is chosen on procedural scenes. In \ovnum{4}, black lies outside the area;
+the rejected example in \ovnum{6} is from the mixed pile.}
+\label{fig:overview}
+\end{figure*}

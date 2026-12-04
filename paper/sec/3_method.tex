@@ -1,0 +1,132 @@
+\section{Method}
+\label{sec:method}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{fig/locate.jpg}
+\caption{\textbf{Locate on the target}, without annotations or a detector. (a)~k-means on DINOv3
+features proposes \nSeedCands{} candidates; the MLLM names each (stars: baseball, the seeds; orange:
+other balls; white: not a ball). (b)~Cosine of every 4-px patch to the seeds' mean feature, with the
+Otsu threshold (orange). Baseball piles and belts respond most; basketball barrels and the mixed pile
+(bottom right) respond weakly but partly pass, so identity is left to the MLLM. (c)~The core (cyan)
+and the mask, the core dilated by half a spacing; the rest is darkened.}
+\label{fig:locate}
+\end{figure*}
+
+\subsection{Problem and rules}
+\label{sec:problem}
+The input is one image; the output is one point per visible baseball, and the count is the number of
+points. Every prompt defines a baseball as ``a white or cream leather ball with red stitching'',
+counted ``if any part of it is visible''. On the procedural scenes, a baseball counts as visible if at
+least 25\,\% of it is unoccluded; marks on less visible ones count neither way.
+
+No detection is added, removed or corrected by hand, no weights are trained, and no seed or exemplar
+is picked by hand. Constants (number of clusters, margins, view sizes) are fixed in advance. Every
+choice between rules is made on synthetic data with exact ground truth, never on the target.
+
+\subsection{Locate: where, and at what scale}
+\label{sec:locate}
+
+\textbf{Dense features.} DINOv3 ViT-H+/16 \cite{simeoni_2026_dinov3} runs on the image upscaled
+$4{\times}$, so a patch covers 4 pixels and a ball about four patches.
+
+\textbf{Cluster and name.} A prototype needs examples, and we find them without labels. k-means with
+32 clusters on the features gives \nSeedCands{} candidates: the three patches nearest each centroid,
+at least 32\,px apart. Since the clusters split the image's own feature space, the candidates tend
+to cover its different kinds of stuff, rare ones included (\cref{fig:locate}a). The MLLM names the object at
+each candidate (baseball, tennis ball, golf ball, softball, basketball, other ball or not a ball) from
+numbered crops, 24 per call. The \nSeeds{} named baseball are the seeds. Naming one object is
+recognition, not counting, and a few wrong names do little harm because the prototype averages over
+the seeds (\cref{sec:exp-locate}).
+
+\textbf{Map and area.} The cosine of each patch to the seeds' mean feature gives a map
+(\cref{fig:locate}b), as in \cite{shi_2024_tfoc,pacini_2026_countingdino}. Otsu's threshold
+\cite{otsu_1979_threshold} gives the core (\corePct\,\% of the image); dilating it by half a spacing
+gives the mask (\maskPct\,\%, \cref{fig:locate}c). The area favours recall; the MLLM decides identity
+later.
+
+\textbf{Scale from periodicity.} Packed balls repeat at about one diameter. The radially averaged
+autocorrelation of grey levels in the core, within 64\,px of the seeds, dips at $r_0$ where
+neighbours leave gaps and peaks at the distance between their centres (\cref{fig:overview}~\ovnum{3}).
+The spacing $d$ is its highest point in $[r_0, 2.5\,r_0]$, which ends before the second ring of
+neighbours at $\geq 1.7$ diameters. On the target, $r_0 = \rZero$\,px and $d = \spacing$\,px. No ball
+is detected.
+
+\textbf{What Locate hands on.} Every later length is a multiple of $d$: cell size, query margin and
+enlargement (a ball becomes 96\,px wide), verifier views and merging radii. The area decides which
+cells are asked. The named candidates give the exemplars: four positives, the baseballs most similar
+to the prototype, and up to five negatives, one per other ball label first.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{fig/terrain.jpg}
+\caption{\textbf{Regions, not peaks.} (a)~A 192$\times$112-px pile of baseballs; at its spacing of
+\terrainPileSpacing\,px at most \terrainBound{} balls fit. (b)~16-px window embeddings every 2\,px,
+scored as cosine to ``a baseball'' minus the best other prompt (red: ``a baseball'' wins). (c)~The
+same windows against a prototype from the strongest text peaks. (d)~The DINOv3 map. Circles: peaks
+kept by 0-dimensional persistence with the plateau rule (no hand-set threshold). The window maps give
+hundreds of noise peaks; DINOv3 gives one region.}
+\label{fig:terrain}
+\end{figure*}
+
+\textbf{Why a region and not peaks.} Reading one ball per peak of a score map does not work. We
+tested it on three 192$\times$112-px target regions: a pile of baseballs, a mixed pile and a row of
+buckets. A vision-language embedding model, Qwen3-VL-Embedding-2B \cite{li_2026_qwen3vlembedding},
+embeds a 16-px window every 2\,px. The text map is the cosine to ``a baseball'' minus the best of nine
+other prompts; the prototype map is the cosine to the mean embedding at the eight strongest text
+peaks. Peaks are counted by 0-dimensional persistence \cite{edelsbrunner_2002_persistence,
+chazal_2013_tomato}, keeping the count that is stable over the longest range of thresholds.
+
+In the two piles, the window maps give \terrainPilesMin--\terrainPilesMax{} peaks,
+\terrainExcessMin--\terrainExcessMax{} times the \terrainBound{} and \terrainMixedBound{} balls that
+fit at each region's spacing (\cref{fig:terrain}): a window shifted by half a ball still shows ball
+surface. In the buckets (\terrainBucketsSpacing\,px balls), the prototype map's
+\terrainBucketsProto{} peaks are of the order of the \terrainBucketsBound{} balls that fit, and the
+text map is nearly flat (\terrainBucketsText{} peaks); the text score favours ``a baseball'' in at most
+\terrainTextPosMax\,\% of windows. DINOv3 gives \terrainDinoMin--\terrainDinoMax{} peaks per region,
+about one per pile or bucket. Dense features therefore decide \emph{where} and \emph{at what scale};
+\emph{how many} goes to small MLLM questions.
+
+\subsection{Partition, count and verify}
+\label{sec:partition}
+
+\textbf{Cells.} A grid of square cells of side $c = d\sqrt{K\sqrt{3}/2}$, the largest square holding
+at most $K$ ball centres at hexagonal packing, covers the mask. A query shows one cell outlined in
+magenta plus a $0.75\,d$ margin (\cref{fig:pipeline} in the appendix). The MLLM marks only baseballs
+whose centre is inside the outline, so each ball has one owner cell. A second grid, shifted by $c/2$,
+counts again independently.
+
+\textbf{Measuring $K$.} Synthetic cells hold 0--80 baseballs, scattered or piled, with distractors,
+clutter, occluders, faint stitching and varied sizes. $K$ is the largest level whose mean absolute
+error stays within $\max(1, 0.1n)$ there and at every smaller level (\cref{fig:range}). Each model
+uses the condition with the largest $K$ (ties: lower error). For both it is centre ownership without
+exemplars: $K{=}\KOpus$ for Opus and $K{=}\KHaiku$ for Haiku, cells of \cellOpus\,px and
+\cellHaiku\,px on the target.
+
+\textbf{Passes.} A query has the instruction, optional exemplars and the cell image; the answer is a
+JSON list of points. Invalid answers stay invalid, never repaired or re-asked. Each model runs with and
+without exemplars on both grids: eight passes. \emph{Opus-ex} denotes the Opus passes with exemplars.
+
+\textbf{Verification.} Points of different passes are matched one-to-one within $0.5\,d$ into
+candidates; a pass's own points closer than $0.2\,d$ are merged. A verifier names the object at each
+candidate. The \emph{tight} view is a $2.5\,d$ crop; the \emph{context} view adds a $6\,d$ view beside
+it, and its prompt says that distant objects may be too small to show their markings and should be
+judged against their neighbours.
+
+\subsection{Choosing the rule on target-like scenes}
+\label{sec:select}
+\textbf{Rules.} A rule is a pass group, a vote threshold $k$ and a verifier; it keeps a candidate
+marked by at least $k$ passes of the group and, if there is a verifier, named baseball. The nine
+groups are each single pass of the first grid, its two Opus and its two Haiku passes, all four Opus,
+all four Haiku, and all eight. With every $k$ and five verifier options (none, or Opus or Haiku with
+either view), this gives \nRules{} rules.
+
+\textbf{Scenes.} Three procedural 1024$\times$576 scenes (\cref{fig:scene} in the appendix) copy the
+target's structure, not its pixels: containers in rows on shelves and belts, each holding one kind or
+a mix of baseballs, seven other ball kinds and eggs; balls growing from 8--10\,px at the top to
+18--22\,px at the bottom; rims and rails hiding balls behind them. Visibility is exact to the pixel.
+Each scene runs through the whole pipeline with its own seeds, exemplars, scale and passes.
+
+\textbf{Selection.} A mark is a hit if matched one-to-one to a visible baseball within 0.6 of its
+diameter. The selected rule maximises point F1 pooled over the scenes; ties go to fewer passes, then
+to no verifier. Criterion and tie-break were fixed before any scene was scored.

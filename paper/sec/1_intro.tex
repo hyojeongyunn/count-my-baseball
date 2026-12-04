@@ -1,0 +1,57 @@
+\section{Introduction}
+\label{sec:intro}
+\input{fig/overview}
+
+Asked to count hundreds of small objects, multimodal LLMs (MLLMs) estimate. We study this on a course
+assignment: count the baseballs in a dense 1024$\times$576 illustration of a ball factory
+(\cref{fig:teaser}). Counting must be automatic, every baseball must be marked, and the result must
+be compared with asking an MLLM directly. The baseballs lie in buckets and on belts among tennis
+balls, golf balls, softballs, basketballs and coloured balls. Their spacing shrinks from
+\dBandBottom\,px at the bottom of the image to \dBandTop\,px at the top.
+
+\textbf{Asked directly, MLLMs estimate.} On three procedural scenes with known counts, plain answers
+miss by \directSceneOpusErr\,\% (Opus~5.5) and \directSceneHaikuErr\,\% (Haiku~5.5), in both
+directions. \plainTen{} of the \plainN{} plain answers we collected are multiples of ten, and point
+lists stop at
+\pointsSceneOpusMax{} balls or fewer (\cref{tab:direct}). The same models count small cells correctly:
+up to \KOpus{} (Opus) and \KHaiku{} (Haiku) balls on target-like content (\cref{fig:range}). What
+they lack is where the balls are and how large they are.
+
+\textbf{Locate finds both without labels} (\cref{fig:overview}, \mbox{\ovnum{1}--\ovnum{3}}).
+\begin{enumerate*}[label=(\roman*)]
+\item \emph{Cluster and name}: k-means on the image's own DINOv3 features proposes candidates. The
+  MLLM only names the object in each crop, and those named baseball are the seeds.
+\item \emph{Map}: cosine similarity to the seeds' mean feature, cut at Otsu's threshold as in
+  \cite{shi_2024_tfoc,pacini_2026_countingdino}, gives the area.
+\item \emph{Scale}: packed balls form a periodic texture, and the first peak of its autocorrelation
+  gives the ball spacing, without detecting a ball.
+\end{enumerate*}
+On the scenes, the area holds \locRecallMaskMin--\locRecallMaskMax\,\% of the baseballs in
+\locMaskAreaMin--\locMaskAreaMax\,\% of the image, and the scale is within
+\locScaleMin--\locScaleMax{} times the true diameter. The naming is essential: seeds from an unnamed
+cluster keep \seedClusterCore\,\% of the baseballs and misjudge the scale \seedClusterScale-fold
+(\cref{tab:seeds}).
+
+\textbf{Regions, not peaks.} Reading one ball per peak of a score map fails. Window embeddings give
+\terrainPileProto--\terrainPileText{} peaks on a pile that holds at most \terrainBound{} balls, and
+DINOv3 gives one region per pile (\cref{fig:terrain}). Dense features tell where and how large, not
+how many.
+
+\textbf{Then count small cells} (\ovnum{4}--\ovnum{7}). The spacing $d$ sizes every question. The area
+is split into cells of at most $K$ balls, the MLLM marks one point per baseball centred in each cell,
+and a verifier removes look-alikes. The rule (passes, votes, verifier) is chosen on target-like
+procedural scenes with exact ground truth, never on the target. It cuts the scene count error from
+\directSceneHaikuErr--\directSceneOpusErr\,\% to \oursSceneErr\,\% and marks \answerCount{} baseballs
+on the target (\cref{fig:teaser}).
+
+\textbf{Contributions.}
+\begin{enumerate*}[label=(\roman*)]
+\item Label-free localisation and scale of one named object kind: cluster-and-name seeds and a scale
+  from texture periodicity, scored against exact ground truth, with an ablation showing that the
+  naming makes both work.
+\item An analysis of why single objects cannot be read off score maps as peaks.
+\item Ground-truth evidence that direct MLLM counting is estimation, and that the reliable range
+  shrinks from \KOpusClean{} to \KOpus--\KHaiku{} balls on target-like content.
+\item A training-free pipeline built on Locate that marks \answerCount{} baseballs, with every answer
+  and its cost logged (US\$\totalUSD{} in total, US\$\answerUSD{} to reproduce the answer).
+\end{enumerate*}

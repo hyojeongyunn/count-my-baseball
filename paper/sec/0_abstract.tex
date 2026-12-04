@@ -1,0 +1,18 @@
+\begin{abstract}
+Asked directly, multimodal LLMs (MLLMs) do not count hundreds of small objects; they estimate. On
+three procedural scenes with known counts, Claude Opus~5.5 and Haiku~5.5 miss by
+\directSceneHaikuErr--\directSceneOpusErr\,\% and answer in round numbers. Yet they count small cells
+correctly. What is missing is where the objects are and how large they are.
+
+We find both without labels. Our Locate step clusters the image's own DINOv3 features and asks the
+MLLM only to name the object at each cluster centre. The objects named baseball seed a similarity map
+that marks the area, and the periodicity of the texture there gives the object scale, without
+detecting a single object. On the scenes, the area holds \locRecallMaskMin--\locRecallMaskMax\,\% of
+the baseballs in \locMaskAreaMin--\locMaskAreaMax\,\% of the image, and the scale is within
+\locScaleMin--\locScaleMax{} times the true diameter. Without the naming, both fail.
+
+The scale then sizes cells small enough for the MLLM to count, and a verifier removes look-alikes. On
+the scenes this cuts the count error to \oursSceneErr\,\%. On the assignment image, the rule chosen
+on the scenes marks \answerCount{} baseballs, each an auditable point; it is the most inclusive of
+\nearN{} rules that tie on the scenes (\nearMin--\nearMax).
+\end{abstract}

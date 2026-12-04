@@ -1,0 +1,128 @@
+\clearpage
+\appendix
+\section{Prompts}
+\label{sec:prompts}
+Every MLLM call uses adaptive thinking at high effort and a JSON schema for the answer. The prompts
+are quoted verbatim.
+
+\input{tab/prompts}
+
+\section{Partition, count and verify on one region}
+\label{sec:pipeline}
+
+\Cref{fig:pipeline} follows one region of the target through partition, counting and verification,
+using the queries, points and labels exactly as the runs produced them.
+
+\begin{figure*}[h]
+\centering
+\includegraphics[width=\linewidth]{fig/pipeline.jpg}
+\caption{\textbf{Partition, count and verify on one region of the target}, drawn from the runs' own
+artifacts.
+(a)~The DINOv3 core (colour; the rest is greyed) and the Opus cells of one grid ($K{=}\KOpus$,
+\cellOpus\,px).
+(b)~One cell's query as it was sent, with the core outlined in magenta inside a margin, the points
+Opus returned, and the exemplars sent with it (positives green, negatives red).
+(c)~The context view of two candidates, each marked by all eight counting passes. Candidate~1, a
+baseball seen from the side, is kept only by the context view. Candidate~2, a pale blue ball, is
+rejected by both views.
+(d)~The answer's marks in the region.}
+\label{fig:pipeline}
+\end{figure*}
+
+\section{The localisation probe}
+\label{sec:probe}
+\textbf{Regions.} The three regions of \cref{sec:locate} are 192$\times$112\,px each: a pile of
+baseballs at the bottom left, the mixed pile on the right, and a row of buckets at the top
+left.
+
+\textbf{Windows and prompts.} Windows are 16\,px wide, every 2\,px, enlarged to 224\,px and embedded
+by Qwen3-VL-Embedding-2B \cite{li_2026_qwen3vlembedding}. The text prompts are ``a baseball'',
+``a tennis ball'', ``a golf ball'', ``a softball'', ``a volleyball'', ``a basketball'', ``a soccer
+ball'', ``a metal bucket'', ``wooden planks'' and ``a rope''. They are embedded with the instruction
+``Find an image crop that shows this object.''.
+
+\textbf{Peaks.} A peak's persistence is its height minus the level at which it merges into a higher
+peak in the superlevel sets of the map (8-neighbourhood). The reported number of peaks is the one
+that stays constant over the longest interval of persistence thresholds on a log scale.
+
+\textbf{Bound.} At hexagonal packing, at most $wh/(d^2\sqrt{3}/2)$ balls of spacing $d$ fit in a
+$w\times h$ region. We measure $d$ in each region like Locate's scale, on the core inside the region:
+\terrainPileSpacing, \terrainMixedSpacing{} and \terrainBucketsSpacing\,px for the pile, the mixed
+pile and the buckets. The bounds are \terrainBound, \terrainMixedBound{} and \terrainBucketsBound{}
+balls.
+
+\section{Scenes}
+\label{sec:scenes}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{fig/scene_example.jpg}
+\caption{\textbf{Top of scene~0} (\sceneTrueA{} visible baseballs in the whole scene), scored against
+its ground truth. Rings mark hits, crosses marks on other objects, and yellow squares baseballs left
+unmarked; grey rings are marks on baseballs less than 25\,\% visible. Without a verifier (top), Opus
+marks the plain white balls and eggs in several buckets. The selected rule (bottom) removes about half
+of those marks and keeps almost all baseballs.}
+\label{fig:scene}
+\end{figure}
+
+\textbf{Layout.} The ball diameter grows linearly with height, from 8--10\,px at the top to
+18--22\,px at the bottom, and shelf rows are 3.4--5.4 diameters apart. Each slot of a row holds one
+of four things:
+\begin{itemize}
+\item a gap (28\,\% of slots);
+\item a machine that hides what stands behind it;
+\item a loose pile or a conveyor with a front rail;
+\item a container (bucket, barrel or crate) with a heap of 0.15--0.6 of its width.
+\end{itemize}
+
+\textbf{Contents.} A container holds one kind or a mix of baseballs, tennis balls, golf balls,
+softballs, basketballs, coloured balls, pastel balls, plain white balls and eggs; a mix is 15\,\%
+baseballs. Loose balls lie in front of each row.
+
+\textbf{Drawing.} Objects have soft dark ink outlines. The scene is slightly blurred and
+JPEG-compressed.
+
+\textbf{Visibility.} Each pixel records which object it shows, so every ball's visible share is
+exact. A baseball is visible if at least 25\,\% of it shows. Marks matched to baseballs between 0 and
+25\,\% visible are left out of precision and recall.
+
+\section{More results}
+\label{sec:more}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{tab/target_methods}
+\caption{\textbf{Answers on the target}: the median over trials, or over two grids $\times$ trials,
+with the range in brackets. ``Mask and ask'' poses the plain question on the image darkened outside
+the located area. The LVLM-Count-style row sums direct counts of uniform sub-images, because text
+grounding finds no baseball area here.}
+\label{tab:target}
+\end{table}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\input{tab/verifiers}
+\caption{\textbf{Verifiers on the scenes}: the share of candidates each one names baseball. Left:
+candidates on true baseballs, by ball diameter. Right: candidates on look-alikes, by kind. The number
+of candidates is in parentheses.}
+\label{tab:verifiers}
+\end{table}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\input{tab/cost}
+\caption{\textbf{API cost} of all runs, from the per-call log. ``The answer alone'' covers the seed
+labels, the answer's one counting pass, and context labels for that pass's \answerCandidates{}
+candidates only. The last of these is estimated, because the run labelled the candidates of all
+eight passes.}
+\label{tab:cost}
+\end{table}
+
+\textbf{Reproducibility.} We release the code, configurations and prompts at
+\url{https://github.com/hyojeongyunn/count-my-baseball}. Every table, figure and number in this paper is regenerated from the logged runs
+without new model calls.

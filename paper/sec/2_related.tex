@@ -1,0 +1,64 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{MLLMs and counting.}
+MLLMs count a few objects well and fail as the number grows. On CountQA, the best of 15 models falls
+from 60.3\,\% exact match on 1--5 objects to 13.9\,\% beyond 50 \cite{tamarapalli_2025_countqa}.
+Errors also grow beyond 30 synthetic circles \cite{sengupta_2026_vlmcount}, with mixed shapes
+\cite{guo_2025_count20} and on dense paintings \cite{gavrikov_2026_visualoverload}. These failures
+read as estimation: models ``provide an approximate guess of the numerosity''
+\cite{hou_2025_enumeration}, and quantity present in the vision backbone is lost in number tokens
+\cite{pang_2026_countbottleneck}. Listing objects first helps some models \cite{hou_2025_enumeration};
+counting half an image at a time does not \cite{guo_2025_count20}. Related probes include simple shapes
+\cite{rahmanzadehgervi_2024_blind}, CountBench \cite{paiss_2023_countbench}, TallyQA
+\cite{acharya_2019_tallyqa} and CLEVR \cite{johnson_2017_clevr}; pointing \cite{deitke_2025_molmo}
+and visual marks \cite{yang_2023_som} make answers spatial. Image demonstrations help small open
+MLLMs little \cite{dogan_2026_fewmmbench}, so we test exemplars rather than assume they help.
+
+The closest work, LVLM-Count \cite{qharabagh_2026_lvlmcount}, is also training-free and splits the
+image: GroundingDINO
+\cite{liu_2024_groundingdino} finds the target area and SAM \cite{kirillov_2023_sam} masks guide the
+cuts. On our target, GroundingDINO prompted with ``baseball'' returns three boxes, one covering the
+whole image. LPC instead
+\begin{enumerate*}[label=(\roman*)]
+\item locates with self-supervised features and named clusters,
+\item measures the scale,
+\item assigns balls to cells by their centre, so no cut has to pass between touching balls, and
+\item returns a point per ball that can be checked.
+\end{enumerate*}
+
+\paragraph{Training-free localisation.}
+Shi \etal \cite{shi_2024_tfoc} cut the cosine map of SAM features to a reference object at Otsu's
+threshold and count SAM masks. Lin \etal \cite{lin_2025_trainingfreecac} match SAM masks to exemplars
+in DINOv2 \cite{oquab_2024_dinov2} space. CountingDINO \cite{pacini_2026_countingdino} builds
+similarity and density maps from DINO exemplar prototypes. CountZES \cite{siddiqui_2025_countzes}
+finds exemplars from a class name with a text-grounded detector. Our map step is the same operation.
+What differs is the input and the use: the prototype comes from clusters of the test image's own
+features named by an MLLM, not from a box, a prompt or text grounding, and the map yields an area and
+a scale, not a count.
+
+Naming clusters is known from open-vocabulary segmentation, which decodes DINO segments
+\cite{rewatbowornwong_2023_zeroguidance} or clusters of patch features \cite{ulger_2025_autoseg} into
+words. There the names are the output; here they pick the seeds of one kind.
+
+\paragraph{Repetition and scale.}
+Repeated elements have been grouped by matching patches \cite{leung_1996_repeated}, and the period or
+lattice of regular textures estimated from autocorrelation \cite{lin_1997_periodicity} or
+higher-order correspondence \cite{hays_2006_lattice}. A pile of balls has no lattice. We keep only the
+first peak of the radially averaged autocorrelation, which, like that of a radial distribution
+function, gives the distance between neighbouring centres.
+
+\paragraph{Object counting.}
+Density-map \cite{lempitsky_2010_counting,zhang_2016_mcnn,li_2018_csrnet} and point counters
+\cite{song_2021_p2pnet} need annotated images of the category. Class-agnostic counters generalise from
+exemplar boxes \cite{lu_2018_gmn,ranjan_2021_famnet,liu_2022_countr,dukic_2023_loca,pelhan_2024_geco},
+text \cite{xu_2023_zsc,amininaieni_2023_countx} or both \cite{amininaieni_2024_countgd}, after training
+on data such as FSC-147 \cite{ranjan_2021_famnet}. UnCounTR \cite{knobel_2024_uncountr} trains without
+labels on collages built from clustered DINO embeddings.
+
+\paragraph{Verification and selection.}
+Separating generation from verification is common for LLMs
+\cite{cobbe_2021_verifiers,zheng_2023_llmjudge}, and agreement among samples is a cheap confidence
+signal \cite{wang_2023_selfconsistency}. PseCo proposes points and classifies their masks
+\cite{huang_2024_pseco}. We use procedural data with exact labels, as in domain randomisation
+\cite{tobin_2017_domainrand}, to select a rule, never to train.

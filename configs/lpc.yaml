@@ -1,0 +1,63 @@
+# Locate -> Partition -> Count on the target.
+#   python -m cmb locate --config configs/lpc.yaml
+#   python -m cmb count --config configs/lpc.yaml --locate outputs/<stamp>_locate [--model <id>]
+#   python -m cmb gdino --config configs/lpc.yaml      # area for the LVLM-Count-style baseline
+image: data/target/baseball_image.jpeg
+seed: 0
+output_root: outputs
+budget_usd: 90          # per run; the budget guard reserves a worst case before each call
+effort: high
+max_tokens: 16384
+workers: 12
+ball_px: 96             # a ball is enlarged to this size in query images
+margin_ratio: 0.75      # context margin around each cell, in ball spacings
+
+locate:
+  dino_model: vit_huge_plus_patch16_dinov3.lvd1689m
+  scale: 4              # the image is upscaled 4x: one ViT patch covers 4 original px
+  tile_core: 48         # patches kept per tile
+  tile_margin: 8        # context patches on every side
+  clusters: 32          # k-means clusters of the dense features -> seed candidates
+  per_cluster: 3
+  candidate_min_dist: 32
+  label_crop_px: 40     # crop side shown to the labeller (original px)
+  label_tile_px: 128
+  sheet_size: 24
+  refine_rounds: 0
+  n_pos: 4
+  n_neg: 5
+  labeler: {id: claude-opus-5-5}
+
+gdino:
+  model: IDEA-Research/grounding-dino-base
+  prompt: "baseball."
+  box_threshold: 0.1    # very low, so that no relevant region is missed (as in LVLM-Count)
+  text_threshold: 0.1
+
+models:
+  - id: claude-haiku-5-5
+  - id: claude-opus-5-5
+
+# K comes from configs/range.yaml (largest K, ties: lower error): Opus core/none K=6, Haiku
+# core/none K=12. The other conditions are the paper's ablations (cell size, exemplars, no area,
+# mask and ask, LVLM-Count style). The first condition of each model is drawn in annotated.png.
+# K: null = one question about the whole image; dim = darken outside the area; mask: none = cells
+# everywhere; mask: <npz> = the area of a `cmb gdino` run; margin: 0 = sub-image without context.
+conditions:
+  # Opus 5.5
+  - {name: opus_main, model: claude-opus-5-5, K: 6, mode: core, exemplars: none, offsets: [a, b], trials: 3}
+  - {name: opus_pos_neg, model: claude-opus-5-5, K: 6, mode: core, exemplars: pos_neg, offsets: [a, b], trials: 1}
+  - {name: opus_k12, model: claude-opus-5-5, K: 12, mode: core, exemplars: none, offsets: [a, b], trials: 1}
+  - {name: opus_k24, model: claude-opus-5-5, K: 24, mode: core, exemplars: none, offsets: [a, b], trials: 1}
+  - {name: opus_whole_count, model: claude-opus-5-5, K: null, mode: count, exemplars: none, dim: true, offsets: [a], trials: 3}
+  - {name: opus_lvlmcount, model: claude-opus-5-5, K: 6, mode: count, exemplars: none, mask: outputs/20261203_055222_862109_gdino/mask.npz, margin: 0, offsets: [a], trials: 1}
+  # Haiku 5.5
+  - {name: haiku_main, model: claude-haiku-5-5, K: 12, mode: core, exemplars: none, offsets: [a, b], trials: 3}
+  - {name: haiku_pos_neg, model: claude-haiku-5-5, K: 12, mode: core, exemplars: pos_neg, offsets: [a, b], trials: 3}
+  - {name: haiku_nomask, model: claude-haiku-5-5, K: 12, mode: core, exemplars: none, mask: none, offsets: [a, b], trials: 3}
+  - {name: haiku_k3, model: claude-haiku-5-5, K: 3, mode: core, exemplars: none, offsets: [a, b], trials: 1}
+  - {name: haiku_k6, model: claude-haiku-5-5, K: 6, mode: core, exemplars: none, offsets: [a, b], trials: 1}
+  - {name: haiku_k24, model: claude-haiku-5-5, K: 24, mode: core, exemplars: none, offsets: [a, b], trials: 1}
+  - {name: haiku_k48, model: claude-haiku-5-5, K: 48, mode: core, exemplars: none, offsets: [a, b], trials: 1}
+  - {name: haiku_whole_count, model: claude-haiku-5-5, K: null, mode: count, exemplars: none, dim: true, offsets: [a], trials: 3}
+  - {name: haiku_lvlmcount, model: claude-haiku-5-5, K: 12, mode: count, exemplars: none, mask: outputs/20261203_055222_862109_gdino/mask.npz, margin: 0, offsets: [a], trials: 3}

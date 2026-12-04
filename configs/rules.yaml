@@ -1,0 +1,61 @@
+# Propose -> verify rules: scored on the scenes, the selected one applied to the target.
+#   python -m cmb select --config configs/rules.yaml   # score every rule on the scenes, choose one
+#   python -m cmb answer --config configs/rules.yaml   # the target: the answer and every rule's count
+# A pass is one counting condition on one grid offset (trial 0). A rule is a group of passes, a
+# vote threshold k (a candidate needs k of the group's passes; k = 1 is the union) and a verifier
+# or none. Points of all passes are matched one-to-one into candidates (radius_ratio spacings; a
+# pass's own points closer than dup_ratio spacings are one point). Verifier views: tight = a crop
+# of crop_ratio spacings; context = a wide view of wide_ratio spacings beside it.
+image: data/target/baseball_image.jpeg
+seed: 0
+output_root: outputs
+effort: high
+max_tokens: 16384
+ensemble:
+  budget_usd: 30
+  workers: 8
+  radius_ratio: 0.5
+  dup_ratio: 0.2
+  crop_ratio: 2.5
+  wide_ratio: 6.0
+  tile_px: 240
+  sheet_size: 16
+  sheet_cols: 4
+  context_sheet_size: 8
+  context_sheet_cols: 2
+  locate_run: outputs/20261203_050358_465137_locate
+  scenes_run: outputs/20261203_125351_650606_scenes   # a `cmb scenes` run (configs/scenes.yaml)
+  selection_run: outputs/20261203_135507_898587_ensemble_scenes   # the `cmb select` run whose rule is the answer
+  scene_passes:
+    opus: {condition: opus_main, offset: a}
+    opus_b: {condition: opus_main, offset: b}
+    opus_ex: {condition: opus_pos_neg, offset: a}
+    opus_ex_b: {condition: opus_pos_neg, offset: b}
+    haiku: {condition: haiku_main, offset: a}
+    haiku_b: {condition: haiku_main, offset: b}
+    haiku_ex: {condition: haiku_pos_neg, offset: a}
+    haiku_ex_b: {condition: haiku_pos_neg, offset: b}
+  target_passes:
+    opus: {run: outputs/20261203_061734_800584_lpc, condition: opus_main, offset: a}
+    opus_b: {run: outputs/20261203_061734_800584_lpc, condition: opus_main, offset: b}
+    opus_ex: {run: outputs/20261203_061734_800584_lpc, condition: opus_pos_neg, offset: a}
+    opus_ex_b: {run: outputs/20261203_061734_800584_lpc, condition: opus_pos_neg, offset: b}
+    haiku: {run: outputs/20261203_061737_985841_lpc, condition: haiku_main, offset: a}
+    haiku_b: {run: outputs/20261203_061737_985841_lpc, condition: haiku_main, offset: b}
+    haiku_ex: {run: outputs/20261203_061737_985841_lpc, condition: haiku_pos_neg, offset: a}
+    haiku_ex_b: {run: outputs/20261203_061737_985841_lpc, condition: haiku_pos_neg, offset: b}
+  groups:
+    - {name: opus, passes: [opus]}
+    - {name: opus_ex, passes: [opus_ex]}
+    - {name: haiku, passes: [haiku]}
+    - {name: haiku_ex, passes: [haiku_ex]}
+    - {name: opus2, passes: [opus, opus_ex]}
+    - {name: haiku2, passes: [haiku, haiku_ex]}
+    - {name: opus4, passes: [opus, opus_b, opus_ex, opus_ex_b]}
+    - {name: haiku4, passes: [haiku, haiku_b, haiku_ex, haiku_ex_b]}
+    - {name: all8, passes: [opus, opus_b, opus_ex, opus_ex_b, haiku, haiku_b, haiku_ex, haiku_ex_b]}
+  verifiers:
+    - {name: opus_tight, id: claude-opus-5-5, view: tight}
+    - {name: opus_context, id: claude-opus-5-5, view: context}
+    - {name: haiku_tight, id: claude-haiku-5-5, view: tight}
+    - {name: haiku_context, id: claude-haiku-5-5, view: context}

@@ -1,0 +1,51 @@
+\section{Limitations and Discussion}
+\label{sec:limitations}
+
+\paragraph{What Locate does and does not do.}
+\begin{itemize}[leftmargin=1em, itemsep=1pt, topsep=2pt]
+\item \textbf{Area.} It finds baseball-like texture, not which balls are baseballs
+  (\cref{tab:locate}).
+\item \textbf{Cells.} At the small cells MLLMs need, the area touches almost every cell
+  (\targetCellsAsked{} of \targetCellsFull{} on the target), and Haiku counts about the same with and
+  without it (\haikuMain{} vs.\ \haikuNoMask). Locate's value is the scale and the exemplars, not
+  skipped cells.
+\item \textbf{One scale per image.} The spacing is \dBandTop\,px in the top quarter of the target and
+  \dBandBottom\,px in the bottom quarter, so cells sized for $d = \spacing$\,px hold more balls at the
+  top. \overCellsTarget{} of the answer pass's \cellsTarget{} cells returned more than $K$ points,
+  \overCellsTargetTop{} of them in the top quarter, holding \overPointsShare\,\% of its points. On the
+  scenes, \overBallsScenes\,\% of the baseballs lie in such cells. A scale per band would fix this.
+\item \textbf{Periodicity.} The scale assumes objects packed at about one diameter; sparse or
+  irregular layouts need another estimate.
+\end{itemize}
+
+\paragraph{The scenes are not the target.}
+They copy its structure, not its drawing style. Every verifier keeps
+\verRecallMin--\verRecallMax\,\% of the scene baseballs, yet on the target the tight verifier drops
+small, distant balls (\cref{fig:compare}), so the scenes cannot certify recall on the target's
+smallest balls. Nor do they separate the best rules (\cref{sec:answer}); we release the counts of all
+\nRules{} rules.
+
+\paragraph{What \answerCount{} means.}
+It is the number of marks, each open to inspection. At the scene precision (\selP) and recall
+(\selR), about \estHits{} would be baseballs out of about \estTrue{} visible ones. That estimate cannot
+be drawn and the scenes do not certify it, so it is not our answer.
+
+\paragraph{The target shaped the design.}
+Before the scenes existed, we compared the first protocol's two answers (\vOneCount{} and
+\vOneVerCount{} marks) by eye. The tight verifier's rejections of small, distant balls prompted the
+context view and scenes with perspective. The localisation probe also ran on target regions. No target
+label was used and selection used scene scores only, but looking at the target shaped the design, so
+we report both earlier answers.
+
+\paragraph{Other limits.}
+Hosted models vary between calls and versions: the logs make every number auditable, not bit-exactly
+reproducible. Labels on the target are not allowed, so we do not fine-tune; self-training a detector
+on LPC's points, judged on the scenes, is a natural next step.
+
+\section{Conclusion}
+\label{sec:conclusion}
+Asked directly, MLLMs estimate hundreds of small objects, but they count small cells correctly. The
+missing step is where the objects are and how large. Locate finds both without labels: named clusters
+of the image's own features give seeds, the seeds give an area, and the area's texture gives the
+scale. Sized by that scale, every question is small enough to count, and the result is
+\answerCount{} baseballs, each a point that can be checked.
